@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Car Racing Game</title>
+  <style>
+    body { margin:0; background:#eee; text-align:center; }
+    canvas { background:#ccc; display:block; margin:20px auto; }
+  </style>
+</head>
+<body>
+<h2>Car Racing Game</h2>
+<p>Use ⬅ and ➡ arrows to move. Avoid red cars!</p>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+// Player car
+let car = {
+    x: WIDTH/2 - 25,
+    y: HEIGHT - 120,
+    width: 50,
+    height: 100,
+    speed: 5,
+};
+
+// Enemy car
+let enemy = {
+    x: Math.random()*(WIDTH-50),
+    y: -100,
+    width: 50,
+    height: 100,
+    speed: 5
+};
+
+let score = 0;
+let leftPressed = false;
+let rightPressed = false;
+
+// Key events
+document.addEventListener("keydown", (e) => {
+    if(e.key === "ArrowLeft") leftPressed = true;
+    if(e.key === "ArrowRight") rightPressed = true;
+});
+document.addEventListener("keyup", (e) => {
+    if(e.key === "ArrowLeft") leftPressed = false;
+    if(e.key === "ArrowRight") rightPressed = false;
+});
+
+// Collision
+function isCollision(a,b){
+    return a.x < b.x + b.width &&
+           a.x + a.width > b.x &&
+           a.y < b.y + b.height &&
+           a.y + a.height > b.y;
+}
+
+// Game loop
+function gameLoop(){
+    ctx.clearRect(0,0,WIDTH,HEIGHT);
+
+    // Move player
+    if(leftPressed && car.x>0) car.x -= car.speed;
+    if(rightPressed && car.x<WIDTH-car.width) car.x += car.speed;
+
+    // Move enemy
+    enemy.y += enemy.speed;
+    if(enemy.y > HEIGHT){
+        enemy.y = -100;
+        enemy.x = Math.random()*(WIDTH-enemy.width);
+        score += 1;
+    }
+
+    // Draw player
+    ctx.fillStyle = "blue";
+    ctx.fillRect(car.x, car.y, car.width, car.height);
+
+    // Draw enemy
+    ctx.fillStyle = "red";
+    ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+
+    // Score
+    ctx.fillStyle = "black";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 10, 30);
+
+    // Collision check
+    if(isCollision(car,enemy)){
+        alert("Game Over! Score: " + score);
+        document.location.reload();
+    } else {
+        requestAnimationFrame(gameLoop);
+    }
+}
+
+// Start game
+gameLoop();
+</script>
+</body>
+</html>
